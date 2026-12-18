@@ -65,6 +65,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.bombtimer = -30000
         self.paused = False
 
     # ---------------- 입력 ----------------
@@ -89,6 +90,14 @@ class Game:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
+                elif not self.game_over and event.key == pygame.K_w:
+                    now = pygame.time.get_ticks()
+                    if now - self.bombtimer >= 30000:
+                        for enemy in list(self.enemies):
+                            if enemy.rect.colliderect(self.screen.get_rect()):
+                                enemy.kill()
+                                self.score += SCORE_PER_ENEMY
+                        self.bombtimer = now
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 elif self.game_over == True and event.key == pygame.K_r:
                     self.reset()
@@ -171,6 +180,7 @@ class Game:
         # self.draw_text(f"Bullets: {len(self.bullets)}", self.font, WHITE, bottomleft=(10, HEIGHT - 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
+        self.draw_text("BOMB: O" if pygame.time.get_ticks() - self.bombtimer >= 30000 else "BOMB: X", self.font, WHITE, topleft=(10, 45))
 
         if self.game_over:
             self.draw_game_over()
@@ -185,7 +195,8 @@ class Game:
         self.screen.blit(self.dark_shade, (0, 0))
         self.draw_text(TITLE, self.big_font, YELLOW, center=(cx, 150))
         self.screen.blit(self.player.image, self.player.image.get_rect(center=(cx, 270)))
-        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "Q : Pause, Resume", "R : Restart", "ESC : Quit")
+        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "Q : Pause, Resume", "R : Restart", "ESC : Quit", "W : Bomb")
+
         for i, line in enumerate(controls):
             self.draw_text(line, self.font, WHITE, center=(cx, 370 + i * 34))
         if pygame.time.get_ticks() // 500 % 2 == 0:  # 0.5초마다 깜빡임
